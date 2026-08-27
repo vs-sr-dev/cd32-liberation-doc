@@ -68,7 +68,8 @@ The chunk layout inside a decompressed `.ASP` is unknown, as is what
 
 **What is known.** `EXVL` decodes completely: `UWORD count` then `count × 16`
 bytes of `WORD x, WORD y, WORD z` and ten bytes of run-time scratch. That
-reproduces the chunk length exactly on 39 of 41 files.
+reproduces the chunk length exactly on **294 of the 367 objects** in the 40
+files.
 
 **What is not.** `PLST` opens with `0x0000` and one of `0x0028`, `0x002C`,
 `0x002E` — a header length that varies by object — and the four words before
@@ -77,10 +78,13 @@ themselves, the vertex indices, the surface attributes and how a wall sprite
 from a `WallNN.VGM` bank is chosen for a face are all unread. `PLST` is
 between 474 and 16,032 bytes per file and is 60 % of the geometry data.
 
-**Two EXVL chunks are longer than `2 + count × 16`** — by 6 bytes in
-`Objects.x3g` object 0 and by 14 in every object of `people.x3g`. The surplus
-is at the end of the chunk and its content is not obviously a continuation of
-the vertex records.
+**Seventy-three EXVL chunks carry a tail after the last vertex**, 4 to 74
+bytes, always an even length. The bytes look like vertex indices — on 42 of
+the 73 every byte is below that object's own vertex count, and 41 of the 73
+end in `00` — but 31 of them contain a byte the object has no vertex for, and
+one reaches 255. So it is an index list into something, and not necessarily
+into `EXVL`. Distribution of tail lengths: 0 (×294), 4 (×6), 6 (×10), 10 (×8),
+12 (×11), 16, 18, 24 (×5), 30 (×2), 32 (×21), 34 (×4), 42, 44, 46, 74.
 
 ## 4. What the second axis of the `0`/`1`/`2`/`3` sets is
 

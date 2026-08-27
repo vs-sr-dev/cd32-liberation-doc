@@ -85,7 +85,7 @@ Every other name on the disc — the volume assign `CaptiveII:`, the executable
 | [04-boot-chain.md](04-boot-chain.md) | A boot script that mounts a recoverable RAM disk, and two programs that open `freeanim.library` |
 | [05-compression.md](05-compression.md) | The census, and the `RNC\2` container that is not RNC ProPack |
 | [06-executables.md](06-executables.md) | Nine libraries, 181 calls, the backup-copy fallback, and Akiko measured to zero |
-| [07-3d-engine.md](07-3d-engine.md) | Three Wyvern libraries, the sine table, the perspective divide, and 41 geometry files |
+| [07-3d-engine.md](07-3d-engine.md) | Three Wyvern libraries, the sine table, the perspective divide, and 40 geometry files |
 | [08-graphics.md](08-graphics.md) | `ImgA`, `AmSp`, `CHAR`, and 10,792 pre-rendered wall sprites |
 | [09-text-system.md](09-text-system.md) | The text bytecode, the generators, and a note to translators that shipped |
 | [10-audio.md](10-audio.md) | 34 minutes of Red Book, 195 minutes of speech, 46 sound effects |

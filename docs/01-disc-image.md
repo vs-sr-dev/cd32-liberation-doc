@@ -75,7 +75,7 @@ So the honest reading is that Liberation is the first disc in this series
 whose *bulk* is neither Red Book audio nor a floppy game: it is
 **digitised speech stored as ordinary files**, exactly as Prey's is, at two
 and a half times Prey's volume. The game itself — every executable, every
-library, all 41 geometry files, all four sprite containers, both fonts, every
+library, all 40 geometry files, all four sprite containers, both fonts, every
 text file and every sound bank — is 2.9 MB, which is between Speris (4.5 MB)
 and Dragonstone (2.7 MB). Section [10](10-audio.md) has the speech breakdown.
 

@@ -175,7 +175,7 @@ the object files and the blitter.
 
 ## The object files
 
-41 files, 21,320 to 2,832 bytes, in two IFF shapes
+40 files, 1,896 to 37,650 bytes, in two IFF shapes
 ([`tools/x3g.py`](../tools/x3g.py)):
 
 ```
@@ -194,9 +194,21 @@ repeat:
 
 Sixteen bytes a vertex, of which six are the model and ten are run-time
 scratch that ships as zeros — the transformed coordinates go back into the
-same record. `2 + count × 16` reproduces the chunk length exactly on 39 of the
-41 files; two chunks are 6 and 14 bytes longer than that and the surplus is
-unexplained.
+same record. Across the 40 files there are **367 objects, and `2 + count × 16`
+reproduces the chunk length exactly on 294 of them**. The other 73 carry a
+short even-length tail after the last vertex, 4 to 74 bytes:
+
+```
+0BankVectors.x3g   object 0, 8 vertices, 6 spare bytes:
+    02 00 01 06 04 00
+0CityMonsters.x3g  object 4, 32 vertices, 12 spare bytes:
+    00 05 06 15 07 0d 0a 09 10 08 0f 00
+```
+
+Those are **byte-sized vertex indices**: every value is inside the object's own
+vertex range on 42 of the 73, and 41 of the 73 end in `00`. A short index list
+appended to a vertex table is a hull, an outline or a set of attachment points;
+which is not settled ([12-open-questions.md](12-open-questions.md)).
 
 `PLST` is the polygon list and is only partly read. Its first two words are
 `0` and one of `0x28`, `0x2C`, `0x2E` — a header length — and the four words

@@ -2,9 +2,9 @@
 
 ## `s/startup-sequence`
 
-Nineteen lines, and it is the most elaborate boot script in this series by a
-wide margin. Every other CD32 disc documented here runs between three and nine
-lines; this one mounts a device.
+Twenty-two non-blank lines, and it is the most elaborate boot script in this
+series by a wide margin. Every other CD32 disc documented here runs between
+three and nine; this one mounts a device.
 
 ```
 c:setpatch >NIL:
@@ -110,7 +110,7 @@ decrunches its own data hunk in place before drawing anything (section
 `graphics.library`; the text it draws is inside the packed hunk and is not
 legible without a working decruncher.
 
-## `c/` — fifteen commands, and one that is never run
+## `c/` — fourteen commands, and two that are never run
 
 | Command | `$VER:` | Run by |
 |---|---|---|

@@ -23,7 +23,7 @@ copy.
 | [01-disc-image.md](docs/01-disc-image.md) | The cue sheet, ten audio tracks, the sector map, and 71 % of a CD |
 | [02-trademark-block.md](docs/02-trademark-block.md) | The `.TM` block, and the fifth disc to carry the same 2,048 bytes |
 | [03-filesystem.md](docs/03-filesystem.md) | ISO 9660 field by field, and an executable that disproves its own datestamp |
-| [04-boot-chain.md](docs/04-boot-chain.md) | Nineteen lines that mount a reset-surviving RAM disk, and two programs for one library |
+| [04-boot-chain.md](docs/04-boot-chain.md) | A boot script that mounts a reset-surviving RAM disk, and two programs for one library |
 | [05-compression.md](docs/05-compression.md) | The census, and an `RNC\2` container that is not RNC ProPack |
 | [06-executables.md](docs/06-executables.md) | Nine libraries, 181 calls, a backup-copy fallback, and Akiko measured to zero |
 | [07-3d-engine.md](docs/07-3d-engine.md) | Three Wyvern libraries, a 512-entry sine table, a perspective divide that retries on overflow |
@@ -125,8 +125,8 @@ and 5 in Voice 2. The dialogue bytecode's `0xB1` speech markers index the same
 table, and the counts agree exactly: 566 distinct markers in `char1.txt`
 against 566 lines in `Char1/Voice1.LOG`.
 
-**A boot script that mounts a reset-surviving RAM disk.** Nineteen lines, and
-the middle of it mounts `ramdrive.device` as `RRD:` from a `Devs/Mountlist`
+**A boot script that mounts a reset-surviving RAM disk.** Twenty-two non-blank
+lines, and the middle of it mounts `ramdrive.device` as `RRD:` from a `Devs/Mountlist`
 on the disc, makes it bootable with a one-line startup sequence (`rrd:WARNING`),
 copies `c/WARNING` onto it, and relabels it `Ram_Reset`. A recoverable RAM
 disk outranks the CD at boot, so a reset boots the warning instead of the

@@ -9,6 +9,11 @@
     repeat:
         WORD  x, WORD y, WORD z        model space, signed
         BYTE  scratch[10]              zero on disc
+    BYTE[] optional even-length tail   73 of 367 objects have one
+
+The tail reads as byte-sized indices -- on 42 of the 73 every byte is inside
+the object's own vertex range -- but not on all of them, so what it indexes is
+an open question.
 
 `PLST` is the polygon list and is only partly understood -- see
 docs/12-open-questions.md.  Its first two words are 0 and 0x28/0x2C/0x2E,
@@ -68,4 +73,4 @@ if __name__ == '__main__':
         slack = en - 2 - c * 16
         print('%4d %8d %6d %8d %8d  %s%s'
               % (i, en, c, 2 + c * 16, pn, bb,
-                 '   (+%d unexplained bytes)' % slack if slack else ''))
+                 '   (+%d-byte index tail)' % slack if slack else ''))
