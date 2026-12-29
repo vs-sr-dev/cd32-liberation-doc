@@ -54,18 +54,24 @@ $15C(a5)  graphics.library
 
 | Library | calls | vectors used |
 |---|---:|---|
-| exec | 55 | `OpenLibrary`×2, `AllocEntry`, `FreeEntry`, `Allocate`, `FreeMem`, `AvailMem`, `AllocTrap`/`FreeTrap`×3, `AllocSignal`, `SetSignal`×4, `SetExcept`, `Cause`, `RemIntServer`×2, `SetSR`, `FindPort`×4, `WaitPort`×4, `AddLibrary`, `SumLibrary`×2, `AddResource`×3, `RemResource`, `DoIO`×3, `SendIO`×4, `CheckIO`×5, `WaitIO`×3, `CacheClearU` |
+| exec | 55 | `OpenLibrary`×2, `CloseLibrary`×2, `OpenDevice`×3, `CloseDevice`×4, `DoIO`×5, `SendIO`×3, `WaitIO`×3, `AbortIO`, `FindTask`×4, `SetTaskPri`, `AllocSignal`×3, `FreeSignal`×3, `Wait`, `WaitPort`, `GetMsg`×4, `ReplyMsg`×4, `AllocMem`, `AllocAbs`, `FreeMem`×2, `AvailMem`, `SetIntVector`×2, `AddIntServer`, `RemIntServer`, `Forbid`, `CacheClearU` |
 | dos | 46 | `Open`×7, `Close`×10, `Read`×8, `Write`×2, `Seek`, `Input`, `Lock`×5, `UnLock`×5, `Examine`×2, `ExNext`, `Info`, `CurrentDir`×2, `SetComment` |
-| intuition | 19 | `OpenScreen`, `OpenWindow`, `CloseScreen`, `CloseWindow`, `CloseWorkBench`, `ClearPointer`, `GetPrefs`, `ScreenToBack`, `SetMenuStrip`×2, `AllocRemember`×3, `MoveScreen`×4, `OpenIntuition`×2 |
-| graphics | 19 | `WaitTOF`×4, `LoadRGB4`×4, `GetSprite`×3, `WaitBOVP`×3, `ChangeSprite`, `CopySBitMap`, `OwnBlitter`, and two calls at −882 |
+| intuition | 19 | `OpenScreen`×2, `CloseScreen`, `MoveScreen`×4, `ScreenToFront`, `RethinkDisplay`×3, `OpenWindow`, `CloseWindow`, `SetPointer`×2, `ClearPointer`, `GetPrefs`, `CloseWorkBench`, `OpenWorkBench` |
+| graphics | 19 | `LoadRGB4`×4, **`LoadRGB32`×2**, `WaitTOF`×4, `GetSprite`×3, `MoveSprite`, `FreeSprite`×3, `OwnBlitter`, `DisownBlitter` |
 | **vector** (in-house) | 15 | all four of its exports; −42 alone is called twelve times |
 | **tridee** (in-house) | 10 | five of its seven exports |
-| **lowlevel** | 7 | `ReadJoyPort`×2, `SetJoyPortAttrsA`, `SystemControlA`, `AddTimerInt`, `RemVBlankInt`, `RemKBInt` |
+| **lowlevel** | 7 | `ReadJoyPort`×2, `AddKBInt`, `RemKBInt`, `SystemControlA`, `AddVBlankInt`, `RemVBlankInt` |
 | **math** (in-house) | 6 | its rotate (×5) and its integer square root |
-| **nonvolatile** | 4 | `ReadNVData`, `WriteNVData`, `FreeNVData`, `GetCopyNVList` — one call each |
+| **nonvolatile** | 4 | `GetCopyNV`, `FreeNVData`, `StoreNV`, `DeleteNV` — one call each, through `$168(a5)`; `GetNVInfo` is a fifth, made with the base already in A6 |
+
+*Corrected in December 2026: the table of vectors this census was first made with
+had been written from memory, and most of its names were shifted by a few entries.
+The counts and the offsets were right. The names now come from Commodore's own
+headers, and the calls have been watched running, in
+[pc-liberation](https://github.com/vs-sr-dev/pc-liberation).*
 
 **All the opens go through `OpenLibrary` (−552), not `OldOpenLibrary`
-(−396).** Every other disc in this series that was checked uses −396 and
+(−408)**, which is what Marvin, Prey, Gloom and Guardian use, and which
 requests no version. This one asks — with `moveq #0,d0`, so it asks for
 version zero, which is the same thing, but through the modern vector. There
 are exactly two `OpenLibrary` call sites: one shared by the seven libraries
@@ -172,21 +178,31 @@ copper list. The 3D renderer is a blitter program.
 
 **`captiveII` reads the joystick port directly *and* through
 `lowlevel.library`.** Two absolute reads of `JOY0DAT`/`JOY1DAT` alongside two
-`ReadJoyPort` calls and a `SetJoyPortAttrsA`. `SetJoyPortAttrsA` is the V40
-call that tells `lowlevel.library` what kind of controller to expect, and
-`ReadJoyPort` is what returns the CD32 pad's seven buttons in one longword. So
-the game uses the CD32 pad properly when the library is there and falls back
+`ReadJoyPort` calls, which return the CD32 pad's seven buttons in one longword.
+So the game uses the CD32 pad properly when the library is there and falls back
 to reading the port itself when the flag at `$3299(a5)` says it is not — which
-is the same A1200 compatibility story as the guarded opens. There is also a
-`keyboard.device` string in the executable, so a third input path exists.
+is the same A1200 compatibility story as the guarded opens. The keyboard is a
+third input path: `AddKBInt` with the library, `keyboard.device` without it.
 
-**Nothing on the disc programs the display directly.** No `BPLxPTH`, no
-`COLORxx`, no `COP1LCH`, no `BPLCON0`, no `FMODE`, in any executable. The
-screen is an Intuition screen — `OpenScreen` once, `OpenWindow` once,
-`CloseWorkBench` once — and the palette goes in through `LoadRGB4`, the
-**12-bit** call. `LoadRGB32` is not called anywhere. On the AGA question this
-disc is unambiguous and it is the ECS answer: Liberation is an Amiga game that
-runs on a CD32, not a CD32 game.
+**The display is AmigaOS's, and the colours are AGA's.** No executable writes
+`BPLxPTH`, `COLORxx`, `COP1LCH`, `BPLCON0` or `FMODE`: the screen is an Intuition
+screen, and the palette goes in through `graphics.library`. There are two ways in,
+and the game chooses at run time:
+
+* `LoadRGB4`, 12 bits a colour, when the option `\a` is not on its command line or
+  the system is older than version 39;
+* **`LoadRGB32`, 24 bits a colour, otherwise** (hunk `0x1C9FC` and `0x1CAEA`), for
+  a screen of six bitplanes that is not Extra-Half-Brite: **64 colours of their
+  own**, which ECS cannot show. The table is in the executable at file offset
+  `0x3BEAC`, three bytes a colour (`0C0C18 33333D 555561 777784` ...), and 97 of its
+  192 components cannot be written in four bits.
+
+`c/Liberation` passes `\a` on the CD32, so **the CD32 gets the AGA palette**. The
+rest of the display is an Amiga game's that happens to run on a CD32.
+
+`c/playasp` goes behind the system: it writes in the screen's `ColorMap`, and
+while a film plays it changes the `MOVE`s of the copper list that graphics.library
+has built, which it reaches from the screen's `ViewPort` (`DspIns`).
 
 ## `c/Liberation`, the front end
 

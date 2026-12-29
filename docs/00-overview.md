@@ -46,9 +46,9 @@ that proves its own datestamp wrong (section [03](03-filesystem.md)).
 | Fallback | `/backup/CaptiveII` and `/backup/{City,Plot,Building}Gen`, byte-identical copies the code names as second choices |
 | 3D engine | `libs/vector.library` (blitter), `libs/tridee.library` (geometry), `libs/math.library` (512-entry sine table, integer square root, perspective divide) |
 | Generators | `/CityGen`, `/PlotGen`, `/BuildingGen` — separate executables the game runs to build each city and plot |
-| Display | its own Intuition screen; AmigaDOS alive throughout; `LoadRGB4` only, so **12-bit colour** |
+| Display | its own Intuition screen; AmigaDOS alive throughout; on the CD32 six bitplanes, **64 colours at 24 bits** through `LoadRGB32`; `LoadRGB4` for older machines |
 | Akiko | **untouched** — zero pointer loads of `$00B80000` and zero references to the C2P port in any code hunk on the disc |
-| Save | `nonvolatile.library` (four vectors, one call each) **and** `RAM:Game.DAT` **and** a reset-surviving `RAD:` disk |
+| Save | the console's own memory, through `nonvolatile.library` (item `Lib` / `SG`); a reset-surviving RAM disk as the second choice ([12](12-open-questions.md), 9) |
 | Speech | 1,248 lines, recorded in two voices, 194.9 minutes, 91.2 % of everything on the disc |
 
 ## The four working days the disc records

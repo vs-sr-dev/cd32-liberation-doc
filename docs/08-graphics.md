@@ -132,8 +132,8 @@ slack after the walk**. Those 64 bytes are a **32-entry `$0RGB` palette**:
 Thirty-two entries for a five-plane image, every value ≤ `0x0FFF`, so **12-bit
 colour with no AGA depth at all**, and it is not Extra-Half-Brite (entries
 32–63 do not exist). This is the only palette stored anywhere on the disc as
-data; everything else goes through `LoadRGB4` from tables inside the
-executable.
+data; the others are tables inside the executable, and the CD32's is a 24-bit one
+([below](#what-the-display-is)).
 
 ## The 71 wall banks, and what they actually are
 
@@ -219,15 +219,16 @@ with the digit.
 
 ## What the display is
 
-No executable on the disc writes a bitplane pointer, a colour register, a
-copper instruction, `BPLCON0` or `FMODE`. The screen is an Intuition screen
-(`OpenScreen` once, `OpenWindow` once, `CloseWorkBench` once) and the palette
-is loaded with `LoadRGB4` — the 12-bit call — four times. `LoadRGB32` is never
-called.
+No executable on the disc writes a bitplane pointer, a colour register,
+`BPLCON0` or `FMODE`. The screen is an Intuition screen, and the palette is loaded
+through `graphics.library`: with `LoadRGB4`, the 12-bit call, at four places, and
+with `LoadRGB32`, the 24-bit one, at two.
 
-Two independent measurements, then, and they agree: the one palette stored as
-data has no value above `0x0FFF`, and the one call used to load palettes
-cannot express one. **Liberation makes no use of AGA whatsoever.** It is the
-second disc in this series after Dragonstone to run an ECS-class display on
-AGA silicon, and the first to do it without touching a hardware register at
-all.
+Which it is depends on the option `\a` and on the system's version
+([06](06-executables.md)). On the CD32 it is `LoadRGB32`, on a screen of six
+bitplanes that is not Extra-Half-Brite: 64 colours of their own, from a table of
+24-bit ones. **So the CD32 version does use AGA, for its colours and for nothing
+else**: no wide fetches, no eighth plane, no hardware register touched.
+
+*This page said the opposite until December 2026: that `LoadRGB32` was never
+called. It had been looked for at −858, and it is at −882.*

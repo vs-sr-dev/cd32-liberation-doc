@@ -135,27 +135,24 @@ The byte at `$3299(a5)` gates the opens of `nonvolatile.library` and
 `lowlevel.library` and nothing else ([06-executables.md](06-executables.md)).
 It is exactly the two CD32-only modules, so it reads as an "assume a plain
 A1200" switch — but the code that *writes* it was not found. A command-line
-argument, a `RAM:Game.DAT` field, a `SetJoyPortAttrsA` failure and a machine
-probe are all consistent with what is visible.
+argument, a `RAM:Game.DAT` field and a machine probe are all consistent with what is visible.
 
-## 9. Where the save game actually lives
+## 9. Where the save game actually lives — answered
 
-Three mechanisms are present and it is not settled which is primary:
+In the console's own memory, through `nonvolatile.library`: application `Lib`, item
+`SG`. Saving (hunk `0x226A`) packs the state, asks `GetNVInfo` how much room is free,
+and tries up to four ways of packing until one fits; it gives up under 400 free
+bytes, or over 1,020 bytes to store. Then it deletes the old item and stores the new
+one (`0x2374`, `0x2388`). Loading is at `0x23C2`.
 
-* `nonvolatile.library` is opened and all four of its vectors are called
-  exactly once — `ReadNVData`, `WriteNVData`, `FreeNVData`, `GetCopyNVList`;
-* `RAM:Game.DAT` is a string in the executable, next to `.SAV`;
-* the boot script mounts a **recoverable RAM disk** (`ramdrive.device`, 132 KB,
-  relabelled `Ram_Reset`) and installs a bootable startup sequence on it that
-  runs `c/WARNING` ([04-boot-chain.md](04-boot-chain.md));
-* `Lib-Saves` is a floppy volume name compiled into the binary.
+Seen running in [pc-liberation](https://github.com/vs-sr-dev/pc-liberation): a game
+saved in the street of the first city took 470 bytes, and was restored by a new run;
+the same game inside a building needed 2,121 and was refused, with a message that
+advises saving in the city, or else to the RAM disk.
 
-The reading that fits all four is: the live game state lives in `RAM:` and
-survives a reset in the recoverable RAM disk, `c/WARNING` tells the player what
-happened, `nonvolatile.library` holds something small and permanent (a
-high-score table, or a pointer), and `Lib-Saves` is the floppy release's
-answer that the CD build kept the code for. Confirming it needs the packed
-`c/warning` text, which needs question 1.
+So the recoverable RAM disk (`Ram_Reset`, [04](04-boot-chain.md)) is the second
+choice, for what does not fit, and `Lib-Saves` the floppy release's. What
+`RAM:Game.DAT` is for, and what `c/warning` says, is still open.
 
 ## 10. The 8SVX headers are wrong in two different ways
 
